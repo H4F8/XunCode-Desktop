@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'">
+<title>XunCode</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="xterm.css">
+<script defer src="xterm.js"></script><script defer src="addon-fit.js"></script>
+<script defer src="codemirror.bundle.js"></script><script defer src="workspace.js"></script><script defer src="app.js"></script><script defer src="terminal.js"></script><script defer src="plugins.js"></script></head>
+<body>
+<main>
+<div class="rail">
+<button id="explore" data-icon="folder" title="Проводник · Ctrl+B"></button>
+<button id="lookup" data-icon="search" title="Поиск по вкладкам"></button>
+<button id="terminalBtn" data-icon="terminal" title="Терминал · Ctrl + `"></button>
+<button id="pluginsBtn" data-icon="plugin" title="Плагины · Ctrl+Shift+P"></button>
+<button id="settings" data-icon="settings" title="Настройки · Ctrl+,"></button>
+</div>
+<aside id="side" hidden>
+<div id="files"><div class="bar"><h3>Проводник</h3>
+<button data-for="new" data-icon="new" title="Создать файл"></button>
+<button data-for="folder" data-icon="folder" title="Открыть папку"></button>
+<button data-for="reload" data-icon="refresh" title="Обновить"></button></div>
+<div id="sideTree"></div></div>
+<div id="matches" hidden><h3>Поиск по вкладкам</h3><input id="query" placeholder="Найти текст"><div id="results"></div></div>
+</aside>
+<section><nav id="tabs"></nav>
+<div id="search" hidden><input id="needle" placeholder="Найти"><button id="next">Далее</button><input id="replacement" placeholder="Заменить на"><button id="replace">Заменить</button><button id="dismiss">×</button></div>
+<div id="welcome">
+<div class="card"><canvas></canvas><div class="intro">
+<div class="bar"><h1>XunCode</h1>
+<button id="new" data-icon="new" title="Создать файл · Ctrl+N"></button>
+<button id="reload" data-icon="refresh" title="Обновить"></button></div>
+<p>С Новым годом!</p><div class="tagline">Редактор кода для Windows</div>
+<div class="actions"><button id="open" data-icon="folder">Открыть файл…</button>
+<button id="folder">Открыть папку…</button></div></div>
+<svg viewBox="0 0 220 210" aria-hidden="true">
+<circle cx="45" cy="68" r="20" fill="#ffe5ae"/>
+<path d="M10 203L72 85l65 118M105 205l64-114 55 114" fill="#123545"/>
+<path d="M121 22L83 91h16L66 143h22l-40 54h147l-41-54h22l-34-52h17Z" fill="#167f70"/>
+<path d="M86 89q35 9 70 0M71 141q50 12 101 0M54 195q68 12 134 0" stroke="#adf1e0" fill="none" stroke-width="5"/>
+<path fill="#ffd089" d="M121 4l5 13h14l-11 9 4 14-12-8-12 8 4-14-11-9h14Z"/>
+<g fill="#ffd089"><circle cx="117" cy="60" r="4"/><circle cx="138" cy="118" r="4"/><circle cx="90" cy="176" r="4"/></g>
+<g fill="#ff957e"><circle cx="135" cy="80" r="4"/><circle cx="103" cy="114" r="4"/><circle cx="149" cy="170" r="4"/></g></svg>
+</div>
+<div class="columns">
+<article><div class="bar"><h2>Недавние</h2><button id="clear" data-icon="clear" title="Очистить список"></button></div>
+<div id="recent"></div></article>
+<article><div class="bar"><h2>Файлы проекта</h2><button data-for="folder" data-icon="folder" title="Выбрать папку"></button></div>
+<div id="tree"></div></article>
+</div></div>
+<div id="editor" hidden></div>
+<div id="toolbar" hidden>
+<button data-for="new" data-icon="new" title="Создать файл"></button>
+<button data-for="open" data-icon="folder" title="Открыть файл"></button>
+<button id="undo" data-icon="undo" title="Отменить"></button>
+<button id="redo" data-icon="redo" title="Повторить"></button>
+<button id="find" data-icon="search" title="Поиск и замена · Ctrl+F"></button>
+<button id="save" data-icon="save" title="Сохранить · Ctrl+S"></button>
+<button id="saveAs" data-icon="saveAs" title="Сохранить как…"></button>
+<button data-for="pluginsBtn" data-icon="bolt" title="Команды плагинов"></button>
+<button data-for="terminalBtn" data-icon="terminal" title="Терминал"></button>
+</div>
+<div id="consolePanel" hidden>
+<div class="terminalBar"><b>ТЕРМИНАЛ</b><span>PowerShell</span><button id="restart">Перезапустить</button><button id="hide" title="Скрыть">×</button></div>
+<div id="terminal"></div></div></section></main>
+<footer><span id="status">Готово</span><span id="position"></span><span id="mode"></span> UTF-8</footer>
+<dialog id="preferences"><h2>Настройки</h2>
+<label>Новогоднее оформление<input type="checkbox" id="holiday"></label>
+<label>Снегопад<input type="checkbox" id="snow"></label>
+<label>Перенос строк<input type="checkbox" id="wrap"></label>
+<label>Размер шрифта<input type="range" min="11" max="26" id="font"></label>
+<button id="done">Готово</button></dialog>
+<dialog id="plugins"><h2>Плагины</h2>
+<p class="hint">Плагины могут читать и изменять текст открытого документа. Добавляйте только проверенные файлы.</p>
+<div id="commands"></div>
+<div class="controls"><button id="install">＋ Добавить plugin.json</button><button id="dismissPlugins">Закрыть</button></div></dialog>
+</body></html>
