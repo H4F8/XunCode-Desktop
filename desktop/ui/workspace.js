@@ -73,6 +73,7 @@ function tree(parent,data){
 }
 function setProject(data){
   project=data;
+  updateCaption();
   if(!current && data)loadRecents();
   for(const id of ['tree','sideTree'])tree($(id),data);
   if(current&&data)showPane('files');
@@ -90,6 +91,7 @@ function lookup(){
   results.replaceChildren();
   if(!q||!tabs.length)return empty(results,tabs.length?'Введите текст для поиска.':'Сначала откройте файл.');
   for(const tab of tabs){
+    if(tab.image)continue;
     const doc=(tab===current?editor.state:tab.state).doc;
     for(let i=1;i<=doc.lines;i++){
       const line=doc.line(i),found=line.text.toLowerCase().indexOf(q);

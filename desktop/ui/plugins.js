@@ -85,14 +85,14 @@ function pluginRuntime(){
 }
 const registry=new Map();
 const pluginDialog=$('plugins');
-const activeInfo=()=>current?{name:current.name,path:current.path||current.name,language:mode(current.name)}:null;
+const activeInfo=()=>current&&!current.image?{name:current.name,path:current.path||current.name,language:mode(current.name)}:null;
 window.pluginEvent=event=>{
   const message={type:'event',event,file:activeInfo()};
   for(const entry of registry.values())entry.worker.postMessage(message);
 };
 function invokeEditor(method,value){
   if(method==='message'){$('status').textContent=String(value).slice(0,300);return}
-  if(!current)throw Error('Откройте файл для выполнения команды');
+  if(!current||current.image)throw Error('Откройте файл для выполнения команды');
   const doc=editor.state.doc;
   switch(method){
     case 'getText':return doc.toString();

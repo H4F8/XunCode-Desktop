@@ -1,11 +1,25 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.xuncode.invalid; connect-src 'none'; worker-src blob:; object-src 'none'; base-uri 'none'">
 <title>XunCode</title><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="xterm.css">
 <script defer src="xterm.js"></script><script defer src="addon-fit.js"></script>
-<script defer src="codemirror.bundle.js"></script><script defer src="workspace.js"></script><script defer src="app.js"></script><script defer src="terminal.js"></script><script defer src="plugins.js"></script></head>
+<script defer src="codemirror.bundle.js"></script><script defer src="workspace.js"></script><script defer src="preview.js"></script><script defer src="app.js"></script><script defer src="terminal.js"></script><script defer src="plugins.js"></script></head>
 <body>
+<header id="titlebar" hidden>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6 1.5 12 7 18M17 6l5.5 6-5.5 6M14 3l-4 18"/></svg>
+    XunCode
+  </div>
+  <div class="caption">
+    <span id="projectName"></span><span id="fileName"></span><i id="unsaved" hidden></i>
+  </div>
+  <div class="windowControls">
+    <button id="minimize" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 12 12"><path d="M1 6.5h10"/></svg></button>
+    <button id="maximize" title="Развернуть" aria-label="Развернуть"><svg viewBox="0 0 12 12"><path d="M1.5 1.5h9v9h-9Z"/></svg></button>
+    <button id="closeWindow" title="Закрыть" aria-label="Закрыть"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M1 11 11 1"/></svg></button>
+  </div>
+</header>
 <main>
 <div class="rail">
 <button id="explore" data-icon="folder" title="Проводник · Ctrl+B"></button>
@@ -48,6 +62,13 @@
 <div id="tree"></div></article>
 </div></div>
 <div id="editor" hidden></div>
+<div id="preview" hidden>
+<div id="picture"><img id="photo" draggable="false" alt=""></div>
+<div id="imageError" hidden>Не удалось открыть изображение. Проверьте формат и целостность файла.</div>
+<div class="zoom"><button data-for="open" data-icon="folder" title="Открыть файл"></button>
+<button id="smaller" title="Уменьшить">−</button><button id="scale" title="Исходный размер">100%</button>
+<button id="larger" title="Увеличить">+</button><button id="fit">Вписать</button></div>
+</div>
 <div id="toolbar" hidden>
 <button data-for="new" data-icon="new" title="Создать файл"></button>
 <button data-for="open" data-icon="folder" title="Открыть файл"></button>
@@ -62,8 +83,9 @@
 <div id="consolePanel" hidden>
 <div class="terminalBar"><b>ТЕРМИНАЛ</b><span>PowerShell</span><button id="restart">Перезапустить</button><button id="hide" title="Скрыть">×</button></div>
 <div id="terminal"></div></div></section></main>
-<footer><span id="status">Готово</span><span id="position"></span><span id="mode"></span> UTF-8</footer>
+<footer><span id="status">Готово</span><span id="position"></span><span id="mode"></span><span id="encoding">UTF-8</span></footer>
 <dialog id="preferences"><h2>Настройки</h2>
+<label>Заголовок в стиле XunCode<input type="checkbox" id="customFrame"></label>
 <label>Новогоднее оформление<input type="checkbox" id="holiday"></label>
 <label>Снегопад<input type="checkbox" id="snow"></label>
 <label>Перенос строк<input type="checkbox" id="wrap"></label>

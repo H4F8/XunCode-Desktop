@@ -9,10 +9,28 @@ Set-Content "$baseDir\latest.txt" $testDir
 $src=Get-Content 'desktop/XunCode.cs' -Raw
 $src=$src.Replace('Text = "XunCode";','Text = "XunCode"; Opacity=0; ShowInTaskbar=false;')
 $src=$src.Replace('switch((string)msg["action"]) {','switch((string)msg["action"]) {
+            case "windowSnapshot":
+                using(var bitmap=new Bitmap(Width,Height))
+                using(var graphics=Graphics.FromImage(bitmap)) {
+                    var dc=graphics.GetHdc();
+                    try { PrintWindow(Handle,dc,2); }
+                    finally {graphics.ReleaseHdc(dc);}
+                    bitmap.Save(Path.Combine(root,(string)msg["name"]+".png"),System.Drawing.Imaging.ImageFormat.Png);
+                    return new {edge=bitmap.GetPixel(300,2).ToArgb(),bar=bitmap.GetPixel(300,12).ToArgb(),
+                        background=BackColor.ToArgb(),webTop=web.Top};
+                }
+            case "resizeProbe":
+                Size=new Size(850,590);
+                return Width==850 && Height==590;
+            case "resetProbe": Size=new Size(1220,820);return null;
+            case "restoreProbe": WindowState=FormWindowState.Normal; return null;
+            case "windowInfo": return new {title=Text,width=Width,height=Height,frame=customFrame,
+                state=WindowState.ToString(),top=PointToScreen(Point.Empty).Y-Top,side=PointToScreen(Point.Empty).X-Left};
             case "fixture": folder=Path.Combine(root,"Orchid"); return ListFolder(folder);
             case "capture": TakeSnapshot(); return null;
             case "finish": File.WriteAllText(Path.Combine(root,"result.txt"),(string)msg["report"]); dirty=false; BeginInvoke(new Action(Close)); return null;')
-$src=$src.Replace('object Run(Dictionary<string,object> msg)', 'int counter; async void TakeSnapshot() {
+$src=$src.Replace('object Run(Dictionary<string,object> msg)', '[DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hwnd,IntPtr dc,uint flags);
+    int counter; async void TakeSnapshot() {
         using(var file=File.Create(Path.Combine(root,"preview"+(++counter)+".png"))) {
             await web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,file);
         }
@@ -44,6 +62,12 @@ for (const habit of habits) {
 '{"name":"orchid","private":true}' | Set-Content "$testDir\Orchid\package.json"
 '# Orchid' | Set-Content "$testDir\Orchid\README.md"
 'body { margin: 0; }' | Set-Content "$testDir\Orchid\src\style.css"
+Copy-Item icon.png "$testDir\Orchid\фото.png"
+Copy-Item icon.png "$testDir\Orchid\no-extension"
+Add-Type -AssemblyName System.Drawing
+$img=[Drawing.Image]::FromFile("$testDir\Orchid\фото.png")
+$img.Save("$testDir\Orchid\sample.jpg",[Drawing.Imaging.ImageFormat]::Jpeg)
+$img.Dispose()
 Add-Content "$testDir\ui\app.js" -Value (Get-Content "$PSScriptRoot\smoke.js" -Raw) -Encoding utf8
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 "/out:$testDir\probe.exe" /r:System.Web.Extensions.dll "/r:$testDir\Microsoft.Web.WebView2.Core.dll" "/r:$testDir\Microsoft.Web.WebView2.WinForms.dll" "$testDir\probe.cs" "desktop\ConsoleSession.cs"
 $env:PSModulePath=[Environment]::GetEnvironmentVariable('PSModulePath','Machine')

@@ -5,8 +5,44 @@
   await new Promise(r=>setTimeout(r,500));
 
   check(!$('holiday').checked && !$('welcome').hidden, 'standard home');
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));
+  const frame=await request('windowInfo');
+  async function checkEdge(name){
+    await delay(200);
+    const colors=await request('windowSnapshot',{name});
+    log.push(JSON.stringify(colors));
+    check(colors.edge===colors.bar && colors.edge===colors.background,name+' top edge');
+  }
+  await checkEdge('outer');
+
+  check(frame.frame&&!$('titlebar').hidden && frame.top===0,'native caption replaced');
+  check(getComputedStyle($('titlebar')).getPropertyValue('app-region')==='drag' &&
+    getComputedStyle($('minimize')).getPropertyValue('app-region')==='no-drag','drag region and controls');
+  $('maximize').click();await delay(400);
+  check((await request('windowInfo')).state==='Maximized' && $('maximize').title==='Восстановить','maximize');
+  $('maximize').click();await delay(400);
+  const restored=await request('windowInfo');
+
+
+  check(restored.state==='Normal' && restored.width===frame.width && restored.height===frame.height,'restore');
+  check(await request('resizeProbe'),'resize');
+  for(let i=0;i<2;i++){
+    await request('maximize');await delay(200);
+    await request('maximize');await delay(200);
+    const info=await request('windowInfo');
+    check(info.width===850 && info.height===590,'repeat restore');
+  }
+  await request('minimize');
+  check((await request('windowInfo')).state==='Minimized','minimize');
+  await request('restoreProbe');
+  await request('resetProbe');
+  $('customFrame').click();await delay(250);
+  check($('titlebar').hidden && !(await request('windowInfo')).frame,'system frame');
+  $('customFrame').click();await delay(250);
+  check(!$('titlebar').hidden && (await request('windowInfo')).frame,'custom frame');
   $('settings').click(); $('holiday').click(); $('snow').click(); $('done').click();
   check(document.body.classList.contains('winter') && localStorage.snow==='false','settings');
+  await checkEdge('winter');
   $('holiday').click();
   const data=await request('fixture');
   setProject(data);
@@ -26,10 +62,28 @@
   $('find').click();$('needle').value='Привет';findNext();
   $('replacement').value='Зима';$('replace').click();
   check(current.changed && dirty,'edit');
+  await delay(100);
+  check((await request('windowInfo')).title==='● пример.js — Orchid — XunCode','taskbar title');
+  check(!$('unsaved').hidden && $('fileName').textContent==='пример.js' && $('projectName').textContent==='Orchid','caption and unsaved indicator');
   $('new').click();check(tabs.length===2,'new tab');await closeTab(current);
   check(editor.state.doc.toString().includes('Зима'),'switch');
+  for(const name of ['фото.png','sample.jpg','no-extension']){
+    add(await read(name));
+    await $('photo').decode();
+    check($('photo').naturalWidth>0 && $('editor').hidden && $('save').disabled,'image '+name);
+    $('larger').click();
+    check(current.zoom>0,'zoom');
+    $('fit').click();
+    check(current.zoom===null,'fit');
+    let refused=false;
+    try{await request('save',{id:current.id,asNew:false,text:'',bom:false})}catch{refused=true}
+    check(refused,'image write refused');
+    if(name==='фото.png'){await request('capture');await new Promise(r=>setTimeout(r,350))}
+    await closeTab(current);
+    check(current.changed && editor.state.doc.toString().includes('Зима'),'dirty text preserved');
+  }
   await save(false);
-  check(!dirty && !current.changed,'save');
+  check(!dirty && !current.changed && $('unsaved').hidden,'save and caption');
   const after=await request('read',{id:current.id});
   check(after.bom && after.text==="const title = 'Зима';\r\nconsole.log(title);\r\n",'readback');
   $('dismiss').click();
