@@ -1,64 +1,149 @@
-# XunCode Desktop
+<p align="center">
+  <img src="docs/assets/banner.png" width="100%" alt="XunCode Desktop for Windows x64">
+</p>
 
-Редактор кода для Windows x64 с интерфейсом планшетной версии XunCode, вкладками CodeMirror 6 и встроенным PowerShell.
+<p align="center">
+  <strong>Edit a folder of code and run it in PowerShell from the same window.</strong><br>
+  XunCode Desktop uses CodeMirror 6 for editing and a local Windows shell for running commands.
+</p>
 
-![Стандартная тёмная тема](docs/standard.png)
+<p align="center">
+  <a href="#download"><b>Download</b></a>　·　<a href="#quick-start">Quick start</a>　·　<a href="#gallery">Gallery</a>　·　<a href="#settings">Settings</a>　·　<a href="#plugins">Plugins</a>　·　<a href="#build-from-source">Build</a>　·　<a href="https://github.com/H4F8/XunCode">Android</a>
+</p>
 
-## Запуск
+## Download
 
-В [GitHub Actions](../../actions/workflows/windows.yml) откройте успешную сборку и скачайте *XunCode-Windows-x64* из раздела Artifacts. Распакуйте весь архив в папку с правом записи и запустите XunCode.exe.
+[**Windows x64 builds**](https://github.com/H4F8/XunCode-Desktop/actions/workflows/windows.yml) · [Releases](https://github.com/H4F8/XunCode-Desktop/releases)
 
-Нужны Windows 10 с поддержкой ConPTY или Windows 11, .NET Framework 4.8 и Microsoft Edge WebView2 Runtime. Настройки, список недавних файлов и плагины сохраняются в Profile рядом с программой. Не добавляйте эту папку в публикуемые архивы.
+1. Sign in to GitHub and open a successful **Build Windows x64** run on `main`.
+2. Under **Artifacts**, download **XunCode-Windows-x64**. If the artifact has expired, choose a newer run.
+3. Extract the entire ZIP to a writable folder and launch `XunCode.exe`. Keep the DLLs and `ui` folder next to it.
 
-## Рабочее пространство
+> [!IMPORTANT]
+> XunCode stores settings, recent paths and installed plugins in `Profile` beside the executable. Keep this folder when updating. Leave it out when sharing your copy.
 
-![Редактор с проводником проекта и вкладками](docs/editor.png)
+## Quick start
 
-Строка заголовка показывает проект, текущий файл и точку рядом с несохранёнными изменениями. Перетащите её, чтобы переместить окно, или дважды щёлкните для разворачивания и восстановления. Чтобы вернуть системный заголовок, отключите «Заголовок в стиле XunCode» в настройках.
+Open a folder with <kbd>Ctrl</kbd> + <kbd>K</kbd> and select a file in Explorer. Save with <kbd>Ctrl</kbd> + <kbd>S</kbd>. Open the terminal **after** choosing the folder so PowerShell starts in the project directory.
 
-Слева расположены проводник, поиск по открытым вкладкам, терминал, плагины и настройки. На главной странице можно очистить историю недавних файлов. В настройках можно включить новогоднее оформление, отключить снегопад, поменять размер шрифта и перенос строк.
+[![CodeMirror editing habits.mjs above the output of the same script in PowerShell](docs/screenshots/terminal.png)](docs/screenshots/terminal.png)
 
-| Клавиши | Действие |
+### Run the example
+
+With Node.js on your PATH, open this repository as a folder and run the [sample script](docs/examples/habits.mjs).
+
+```powershell
+node .\docs\examples\habits.mjs
+```
+
+```text
+Reading · 86%
+Running · 57%
+Sketching · 36%
+```
+
+Change the reading count from `12` to `14`, save and rerun. The first line should now read `Reading · 100%`.
+
+## Compatibility
+
+| Component | What you need |
 | --- | --- |
-| Ctrl+K | Открыть папку |
-| Ctrl+O / Ctrl+N | Открыть или создать файл |
-| Ctrl+B | Показать или скрыть проводник |
-| Ctrl+S / Ctrl+Shift+S | Сохранить / сохранить как |
-| Ctrl+F | Найти и заменить в текущем файле |
-| Ctrl+W | Закрыть вкладку |
-| Ctrl + обратная кавычка | Показать или скрыть терминал |
-| Ctrl+Shift+P | Открыть команды плагинов |
-| Ctrl + запятая | Настройки |
+| Windows | x64 Windows 10 with ConPTY (1809 or later), or Windows 11 |
+| App runtime | .NET Framework 4.8 and Microsoft Edge WebView2 Runtime |
+| Terminal | Windows PowerShell. Install Node.js, Python or other tools separately. |
+| Files | UTF-8 text up to 8,000,000 bytes. The editor preserves a UTF-8 BOM and supports LF and CRLF. |
+| Interface | Russian. The shortcut table below maps the main actions. |
 
-Открываются текстовые файлы UTF-8 до 8 МБ. Редактор сохраняет BOM и переносы строк CRLF или LF. При внешнем изменении файла он запрашивает подтверждение перед перезаписью.
+## Gallery
 
-## Просмотр изображений
+Select an image to open the full 1920 × 1080 capture. The examples use a local project named Orchid.
 
-PNG, JPEG, GIF, WebP, BMP, ICO и AVIF открываются в отдельных вкладках только для чтения. Крутите колесо мыши для масштабирования и перетаскивайте изображение для перемещения. Двойной щелчок переключает между исходным размером и режимом «Вписать». Размеры в пикселях и объём файла видны в строке состояния.
+| [![Home with recent files and a project tree](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Three open tabs and a JavaScript module](docs/screenshots/editor.png)](docs/screenshots/editor.png) |
+| :--- | :--- |
+| **Home** · Reopen a file or browse a folder. | **Editor** · Keep source and configuration files together. |
+| [![Matches for days across open tabs](docs/screenshots/search.png)](docs/screenshots/search.png) | [![Local plugin commands](docs/screenshots/plugins.png)](docs/screenshots/plugins.png) |
+| **Search** · Jump to a line in an open tab. | **Plugins** · Run a command on the current document. |
+| [![Font, wrapping and window preferences](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![New Year theme on the home screen](docs/screenshots/winter.png)](docs/screenshots/winter.png) |
+| **Settings** · Adjust the editor and title bar. | **New Year** · Turn snowfall on or off independently. |
 
-## Терминал
+## Editing and shortcuts
 
-![Выполнение JavaScript через Node.js в PowerShell](docs/terminal.png)
+| Action | Shortcut |
+| --- | --- |
+| Open a folder / toggle Explorer | <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> |
+| New file / open file / close tab | <kbd>Ctrl</kbd> + <kbd>N</kbd> / <kbd>Ctrl</kbd> + <kbd>O</kbd> / <kbd>Ctrl</kbd> + <kbd>W</kbd> |
+| Save / save as | <kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> |
+| Find and replace in this tab | <kbd>Ctrl</kbd> + <kbd>F</kbd> |
+| Show or hide PowerShell | <kbd>Ctrl</kbd> + <kbd>&#96;</kbd> |
+| Plugin commands | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> |
+| Settings | <kbd>Ctrl</kbd> + <kbd>,</kbd> |
 
-Панель использует xterm.js и Windows ConPTY. PowerShell запускается в папке проекта или активного файла. Скрытие панели сохраняет сеанс. После смены проекта используйте «Перезапустить», чтобы запустить оболочку в новой папке. Интерпретаторы, например Node.js и Python, устанавливаются отдельно.
+Use the magnifier on the left to search **open tabs**. Results stop at 100 matching lines. The dot on a tab marks unsaved edits. If another program changes a file, XunCode asks before overwriting it.
 
-## Плагины
+Open PNG, JPEG, GIF, WebP, BMP, ICO or AVIF files in read-only tabs. Scroll to zoom, drag to pan and double-click to switch between actual size and fit. The status bar shows dimensions and file size.
 
-Откройте «Плагины» → «Добавить plugin.json» и выберите манифест из распакованной папки. Пример находится в [examples/selection](examples/selection). Каждый плагин выполняется в отдельном Web Worker и получает доступ к тексту активного документа. Устанавливайте только проверенные плагины.
+## Settings
 
-- Поддерживаются однофайловые скрипты JavaScript до 2 МБ с манифестом, содержащим id, name и main. Зависимости нужно включить в скрипт заранее.
-- XunCode поддерживает exports.activate, exports.deactivate, commands.registerCommand, editor.getText, editor.getSelection, editor.insertText, editor.setText, ui.showMessage и события редактора.
-- Для Acode доступны setPluginInit, setPluginUnmount, команды editorManager.editor.commands, модули commands, editorManager и toast. Чтение и изменение текста асинхронны.
-- Интерфейс Android, собственные страницы плагинов, магазин, доступ к произвольным файлам и исполнение команд оболочки из плагинов пока не поддерживаются.
+The gear opens font size, line wrapping and window preferences. Turn off **Заголовок в стиле XunCode** to restore the Windows title bar. The standard theme is the default.
 
-## Сборка и тестирование
+<details>
+<summary>Compare the standard and New Year themes</summary>
 
-На Windows x64 с PowerShell 7, Node.js и npm выполните из корня проекта
+[![The same workspace at the same scale in both themes](docs/comparisons/themes.png)](docs/comparisons/themes.png)
 
-~~~powershell
+[Standard](docs/screenshots/home.png) · [New Year](docs/screenshots/winter.png)
+
+</details>
+
+## Plugins
+
+Choose **Плагины → Добавить plugin.json** and select the [selection example](examples/selection/plugin.json). Select some text, open the plugin menu and choose **Показать длину выделения**. The status bar shows the character count.
+
+> [!WARNING]
+> Install only plugins you trust. Each worker can read and change the active document.
+
+<details>
+<summary>Supported plugin APIs and limits</summary>
+
+The manifest declares `id`, `name` and a relative `main` path. Bundle dependencies into one JavaScript file of up to 2 MB. The default entry point is `main.js`.
+
+- XunCode plugins can export `activate` and `deactivate`, register commands, read selections, insert text and listen for changes, saves and tab switches.
+- The Acode adapter includes `setPluginInit`, `setPluginUnmount`, `commands`, `editorManager` and `toast`. Await text and selection operations.
+- Workers have no Android UI, marketplace, direct filesystem API or shell access. See the [worker implementation](desktop/ui/plugins.js) for the exact surface.
+
+</details>
+
+## Build from source
+
+Use PowerShell 7 on Windows x64 with Git, Node.js 22, npm, curl and tar. The [build script](desktop/build.ps1) uses the .NET Framework C# compiler, bundles the editor with esbuild and checks the WebView2 SDK archive against a pinned SHA-256 digest.
+
+```powershell
+git clone https://github.com/H4F8/XunCode-Desktop.git
+cd XunCode-Desktop
 npm ci --ignore-scripts
 ./desktop/build.ps1
 ./tests/smoke.ps1
-~~~
+./build/XunCode-Windows/XunCode.exe
+```
 
-Скрипт собирает редактор, проверяет контрольную сумму архива SDK WebView2 и использует системный компилятор .NET Framework. Результат находится в build/XunCode-Windows. Интеграционный тест запускает отдельную копию с демонстрационным проектом и профилем в каталоге build. В тесте проверяются файлы, вкладки, поиск, команды плагинов, PowerShell и запуск примера на Node.js.
+The smoke test uses a separate profile and temporary project under `build`. It exercises the window controls, editing, image previews, plugin commands and PowerShell output.
+
+## Troubleshooting
+
+<details>
+<summary>The app shows a blank window or cannot start WebView2</summary>
+
+Check that the WebView2 Runtime is installed. Extract the entire archive again into a folder where your account can create files. Check that `ui/index.html` and `WebView2Loader.dll` are present.
+
+</details>
+
+<details>
+<summary>Why is PowerShell still in the previous folder?</summary>
+
+Hiding the panel keeps its session alive. Use `Set-Location` to change folders or choose **Перезапустить** to end that session and start a new one in the current project.
+
+</details>
+
+## License
+
+[Apache License 2.0](LICENSE). The build includes the editor dependency licenses and the WebView2 license and notices.
